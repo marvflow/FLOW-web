@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Careers at FLOW · build a school with us | FLOW Prague 9</title>
-  <meta name="description" content="Open positions: teaching assistant, primary-school teacher, Little FLOW Kindergarten Director. Fair pay, in-house training, tuition discount.">
+  <meta name="description" content="Open positions: primary class teacher, IT teacher. Fair pay, in-house training, tuition discount.">
 
   <link rel="canonical" href="https://www.skolaflow.cz/en/kariera">
   <link rel="alternate" hreflang="cs" href="https://www.skolaflow.cz/kariera">
@@ -14,7 +14,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Careers at FLOW · build a school with us">
-  <meta property="og:description" content="Teaching assistant, primary-school teacher, Kindergarten Director + teachers on a rolling basis. Prague 9 Balabenka from September 2026.">
+  <meta property="og:description" content="Primary class teacher, IT teacher + teachers on a rolling basis. Prague 9, Balabenka.">
   <meta property="og:image" content="https://www.skolaflow.cz/images/og/en-kariera.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -421,6 +421,35 @@
       border-color: var(--c-blue);
     }
     .kr-form__card textarea { resize: vertical; min-height: 120px; }
+    .kr-form__card input[type="file"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px dashed rgba(20, 37, 107, 0.3);
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: var(--fs-sm);
+      color: var(--c-ink);
+      background: var(--c-white);
+      cursor: pointer;
+    }
+    .kr-form__card input[type="file"]::file-selector-button {
+      margin-right: 12px;
+      padding: 7px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--c-blue);
+      color: var(--c-white);
+      font-family: var(--font-display);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kr-form__cv-note {
+      grid-column: 1 / -1;
+      margin: -8px 0 0;
+      font-size: 12px;
+      color: var(--c-ink-soft);
+    }
+    .kr-position__body p + p { margin-top: 10px; }
     .kr-form__hint {
       font-size: 11px;
       color: var(--c-ink-soft);
@@ -663,6 +692,23 @@
           </div>
         </article>
 
+        <article class="kr-position" id="it-ucitel">
+          <div class="kr-position__num">02<span></span></div>
+          <div class="kr-position__body">
+            <h3>IT teacher, FLOW Elementary</h3>
+            <div class="kr-position__meta">
+              <span class="kr-position__tag">Full-time</span>
+              <span class="kr-position__tag">Balabenka</span>
+              <span class="kr-position__tag kr-position__tag--accent">Start by agreement</span>
+            </div>
+            <p>You teach IT across Grades 1–7 and lead the development and coordination of our digital literacy curriculum, with clear progression between year groups. From basic computer use and typing to coding, robotics, digital creativity and presentations (e.g. in Canva). You promote online safety and responsible technology use, bring technology into project-based learning together with class teachers, track students' progress and lead after-school clubs (AI animation, Lego robotics and more).</p>
+            <p>We're looking for someone with experience teaching IT or digital literacy to school-aged children, genuine enthusiasm for technology in education, the ability to adapt lessons to different ages and abilities, and an organised, creative, proactive approach, confident taking ownership of the curriculum.</p>
+          </div>
+          <div class="kr-position__action">
+            <a href="#form" class="kr-position__cta" data-position="ucitel-it">I'm interested →</a>
+          </div>
+        </article>
+
         </div>
 
       <!-- Always hiring — generic -->
@@ -670,7 +716,7 @@
         <div class="kr-positions__generic-icon">+</div>
         <div class="kr-positions__generic-body">
           <h4>Always open to teachers with different specialisations</h4>
-          <p>For Little FLOW Kindergarten and FLOW Elementary: English teachers (English teachers), specialists in music, art, IT, sport. Don't see the perfect role in the list? <strong>Get in touch anyway</strong> a Founders' School is growing, and we always find room for great people.</p>
+          <p>For Little FLOW Kindergarten and FLOW Elementary: English teachers, specialists in music, art, IT, sport. Don't see the perfect role in the list? <strong>Get in touch anyway</strong> a Founders' School is growing, and we always find room for great people.</p>
         </div>
       </div>
 
@@ -791,16 +837,22 @@
               <select id="kr-position" name="position" required>
                 <option value="" disabled selected>Choose a role</option>
                 <option value="ucitel-1st">Primary-school teacher</option>
+                <option value="ucitel-it">IT teacher (Grades 1–7)</option>
                 <option value="pedagog-ms">Kindergarten teacher</option>
                 <option value="pedagog-2st">Lower-secondary teacher (future)</option>
                 <option value="specialist">Specialist (English, music, IT, sport, …)</option>
                 <option value="other">Something else, I'll explain below</option>
               </select>
             </div>
-            <div class="full">
-              <label for="kr-cv">CV / LinkedIn link <span class="kr-form__hint">(optional, you can send later)</span></label>
-              <input type="url" id="kr-cv" name="cv_url" placeholder="https://linkedin.com/in/… or Google Drive link">
+            <div>
+              <label for="kr-cv-file">CV, file <span class="kr-form__hint">(PDF or Word, max. 5 MB)</span></label>
+              <input type="file" id="kr-cv-file" accept=".pdf,.doc,.docx,.odt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
             </div>
+            <div>
+              <label for="kr-cv">or a link to your CV / LinkedIn</label>
+              <input type="url" id="kr-cv" name="cv_url" placeholder="https://linkedin.com/in/…">
+            </div>
+            <p class="kr-form__cv-note">A CV is required: upload a file or paste a link.</p>
             <div class="full">
               <label for="kr-message">A few sentences about you, why FLOW?</label>
               <textarea id="kr-message" name="message" placeholder="What interests you, what's your experience, why you'd like to work with us. 3–5 sentences is enough."></textarea>
@@ -916,13 +968,46 @@
   const btn = form.querySelector('button[type="submit"]');
   const endpoint = form.dataset.endpoint;
 
+  // CV: povinny je soubor NEBO odkaz
+  const MSG = {"big": "The file is larger than 5 MB. Please make it smaller or paste a link.", "type": "Please upload your CV as a PDF or Word file.", "none": "Please add your CV: upload a file or paste a link.", "read": "We couldn't read the CV file. Please try uploading it again."};
+  const fileInput = document.getElementById('kr-cv-file');
+  const urlInput  = document.getElementById('kr-cv');
+  const MAX_CV = 5 * 1024 * 1024;
+  function cvCheck() {
+    const f = fileInput.files[0];
+    let msg = '';
+    if (f && f.size > MAX_CV) msg = MSG.big;
+    else if (f && !/\.(pdf|docx?|odt)$/i.test(f.name)) msg = MSG.type;
+    else if (!f && !urlInput.value.trim()) msg = MSG.none;
+    fileInput.setCustomValidity(msg);
+    return !msg;
+  }
+  fileInput.addEventListener('change', cvCheck);
+  urlInput.addEventListener('input', function(){ fileInput.setCustomValidity(''); });
+  function readB64(f) {
+    return new Promise(function(res, rej){
+      const r = new FileReader();
+      r.onload = function(){ res(String(r.result).split(',')[1] || ''); };
+      r.onerror = rej;
+      r.readAsDataURL(f);
+    });
+  }
+
+  // "Mam zajem" u pozice predvybere pozici ve formulari
+  document.querySelectorAll('.kr-position__cta[data-position]').forEach(function(a){
+    a.addEventListener('click', function(){
+      const sel = document.getElementById('kr-position');
+      if (sel) sel.value = a.dataset.position;
+    });
+  });
+
   form.addEventListener('submit', async function(e){
     e.preventDefault();
     if (form._gotcha && form._gotcha.value) return; // honeypot
     // Formular ma novalidate (kvuli vlastnimu vzhledu chyb), takze se
     // povinna pole musi zkontrolovat rucne - jinak projde prazdne odeslani
     // vcetne nezaskrtnuteho GDPR souhlasu.
-    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (!cvCheck() || !form.checkValidity()) { form.reportValidity(); return; }
 
     const originalLabel = btn.textContent;
     btn.disabled = true;
@@ -933,6 +1018,20 @@
     for (const [k, v] of fd.entries()) {
       if (k === '_gotcha') continue;
       params.append(k, v);
+    }
+    // CV soubor jde jako base64 (Apps Script ho ulozi na Drive a prilozi k e-mailu)
+    const cvFile = fileInput.files[0];
+    if (cvFile) {
+      try {
+        params.append('cv_file_b64', await readB64(cvFile));
+        params.append('cv_file_name', cvFile.name);
+        params.append('cv_file_type', cvFile.type || 'application/octet-stream');
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+        alert(MSG.read);
+        return;
+      }
     }
 
     try {
