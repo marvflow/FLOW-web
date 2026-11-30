@@ -486,19 +486,31 @@
     }
     .kr-form__success {
       display: none;
-      background: rgba(255, 216, 74, 0.2);
-      border: 1.5px solid var(--c-yellow);
-      padding: 24px 28px;
-      border-radius: var(--r-card);
+      padding: 24px 8px;
       color: var(--c-blue);
       text-align: center;
+    }
+    .kr-form__success-icon {
+      width: 64px; height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: var(--c-yellow);
+      color: var(--c-blue);
+      font-size: 32px; font-weight: 800; line-height: 64px;
     }
     .kr-form__success h3 {
       font-family: var(--font-display);
       font-weight: 800;
-      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      margin: 0 0 12px;
     }
-    .kr-form.is-sent .kr-form__card { display: none; }
+    .kr-form__success p {
+      color: var(--c-ink);
+      max-width: 520px;
+      margin: 0 auto 10px;
+      line-height: 1.6;
+    }
+    .kr-form.is-sent #kariera-form { display: none; }
     .kr-form.is-sent .kr-form__success { display: block; }
 
     /* MOBILE */
@@ -869,8 +881,10 @@
         </form>
 
         <div class="kr-form__success">
-          <h3>Thank you, we'll be in touch!</h3>
-          <p>Thank you, we'll get back to you with next steps. In the meantime, feel free to look around at <a href="nas-tym" style="color:var(--c-blue);text-decoration:underline;">our team</a> or <a href="den-ve-flow" style="color:var(--c-blue);text-decoration:underline;">a day at FLOW</a>.</p>
+          <div class="kr-form__success-icon" aria-hidden="true">✓</div>
+          <h3>Thank you, we've got it!</h3>
+          <p>We've received your application and are sending you a confirmation by e-mail. We'll review it and get back to you with next steps.</p>
+          <p>In the meantime, feel free to look around at <a href="nas-tym" style="color:var(--c-blue);text-decoration:underline;">our team</a> or <a href="den-ve-flow" style="color:var(--c-blue);text-decoration:underline;">a day at FLOW</a>.</p>
         </div>
       </div>
     </div>

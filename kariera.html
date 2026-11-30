@@ -486,19 +486,31 @@
     }
     .kr-form__success {
       display: none;
-      background: rgba(255, 216, 74, 0.2);
-      border: 1.5px solid var(--c-yellow);
-      padding: 24px 28px;
-      border-radius: var(--r-card);
+      padding: 24px 8px;
       color: var(--c-blue);
       text-align: center;
+    }
+    .kr-form__success-icon {
+      width: 64px; height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: var(--c-yellow);
+      color: var(--c-blue);
+      font-size: 32px; font-weight: 800; line-height: 64px;
     }
     .kr-form__success h3 {
       font-family: var(--font-display);
       font-weight: 800;
-      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      margin: 0 0 12px;
     }
-    .kr-form.is-sent .kr-form__card { display: none; }
+    .kr-form__success p {
+      color: var(--c-ink);
+      max-width: 520px;
+      margin: 0 auto 10px;
+      line-height: 1.6;
+    }
+    .kr-form.is-sent #kariera-form { display: none; }
     .kr-form.is-sent .kr-form__success { display: block; }
 
     /* MOBILE */
@@ -869,8 +881,10 @@
         </form>
 
         <div class="kr-form__success">
-          <h3>Děkujeme, ozveme se Vám!</h3>
-          <p>Děkujeme, ozveme se vám s dalšími kroky. Mezitím se klidně podívejte na <a href="nas-tym" style="color:var(--c-blue);text-decoration:underline;">náš tým</a> nebo <a href="den-ve-flow" style="color:var(--c-blue);text-decoration:underline;">den ve FLOW</a>.</p>
+          <div class="kr-form__success-icon" aria-hidden="true">✓</div>
+          <h3>Děkujeme, máme to!</h3>
+          <p>Vaši přihlášku jsme dostali a potvrzení vám posíláme e-mailem. Projdeme ji a ozveme se vám s dalšími kroky.</p>
+          <p>Mezitím se klidně podívejte na <a href="nas-tym" style="color:var(--c-blue);text-decoration:underline;">náš tým</a> nebo <a href="den-ve-flow" style="color:var(--c-blue);text-decoration:underline;">den ve FLOW</a>.</p>
         </div>
       </div>
     </div>
