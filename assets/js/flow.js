@@ -606,6 +606,32 @@
     var pNote  = sec.querySelector('[data-meet-note]');
     if (!panel || !embed) return;
     var trial = initTrialBooking(sec);
+    // Zapis do 1. tridy: vlastni rezervace (zlute okenko) misto Google planovace (Tomas 3. 12. 2026).
+    // Backend = Code.gs sekce ZAPIS (enrol-slots / zapis-form); endpoint bere z formulare zkusebniho bloku.
+    var enrol = null;
+    var trialForm = sec.querySelector('[data-trial-form]');
+    if (trialForm && sec.querySelector('.meet__path[data-book="enrol"]')) {
+      enrol = initTourBooking(sec, trialForm, {
+        action: 'enrol-slots', source: 'zapis-form', cacheKey: 'flow_enrol_slots_v1', idPrefix: 'enrol-',
+        stranka: IS_EN ? 'en/pro-zajemce/zapisy' : 'pro-zajemce/zapisy',
+        gaEvent: 'enrol_booking_submit', fbCategory: 'Enrolment booking',
+        extraField: '<div class="form-field"><label for="enrol-born">' + (IS_EN ? 'Child\'s date of birth' : 'Datum narození dítěte') +
+          '</label><input class="form-input" id="enrol-born" name="datum_narozeni" type="date" required min="2018-01-01" max="2023-12-31"></div>',
+        T: IS_EN ? {
+          none: 'All enrolment times are booked at the moment. Write to info@skolaflow.cz or call +420 770 673 828 and we\'ll find a time together.',
+          pick: 'Please pick a day and time first.',
+          child: 'Child\'s full name', submit: 'Book enrolment →', calLabel: 'Enrolment dates',
+          eventTitle: 'Grade 1 enrolment', doneHead: 'Your enrolment is booked!',
+          doneText: 'The confirmation is on its way to your email. Please bring your child\'s birth certificate and valid ID of both parents. If the time was taken in the meantime, we\'ll email you right away so you can pick another one.'
+        } : {
+          none: 'Všechny časy zápisu jsou teď obsazené. Napište na info@skolaflow.cz nebo zavolejte na +420 770 673 828 a čas domluvíme spolu.',
+          pick: 'Nejdřív prosím vyberte den a čas.',
+          child: 'Jméno a příjmení dítěte', submit: 'Rezervovat zápis →', calLabel: 'Termíny zápisu',
+          eventTitle: 'Zápis do 1. třídy', doneHead: 'Zápis máte rezervovaný!',
+          doneText: 'Potvrzení vám posíláme e-mailem. S sebou rodný list dítěte a platné doklady totožnosti obou rodičů. Kdyby se čas mezitím obsadil, hned vám napíšeme, ať si vyberete jiný.'
+        }
+      });
+    }
 
     function openPath(key, scrollToSection) {
       var path = sec.querySelector('.meet__path[data-path="' + key + '"]');
@@ -620,10 +646,20 @@
         // Zkusebni blok: vlastni rezervace (max 3 deti), ne Google iframe
         embed.innerHTML = '';
         embed.hidden = true;
+        if (enrol) enrol.hide();
         trial.show();
+      } else if (path.dataset.book === 'enrol' && enrol) {
+        // Zapis do 1. tridy: vlastni rezervace, ne Google iframe
+        embed.innerHTML = '';
+        embed.hidden = true;
+        if (trial) trial.hide();
+        enrol.show();
       } else {
         if (trial) trial.hide();
-        embed.innerHTML = '<iframe src="' + path.dataset.book + '" title="' + title.replace(/"/g, '&quot;') +
+        if (enrol) enrol.hide();
+        // data-book="enrol" bez JS rezervace → zaloha: Google planovac z data-book-fallback
+        var src = path.dataset.book === 'enrol' ? (path.dataset.bookFallback || '') : path.dataset.book;
+        embed.innerHTML = '<iframe src="' + src + '" title="' + title.replace(/"/g, '&quot;') +
           '" width="100%" height="620" frameborder="0" style="border:0"></iframe>';
         embed.hidden = false;
       }
@@ -648,7 +684,7 @@
 
     // Primy odkaz na rezervaci (do e-mailu, reklamy, Messengeru):
     // skolaflow.cz/pro-zajemce/zapisy#zkusebni-blok  (EN: /en/pro-zajemce/zapisy#trial-block)
-    var HASH = { 'zkusebni-blok': 'zkusebni', 'trial-block': 'zkusebni' };
+    var HASH = { 'zkusebni-blok': 'zkusebni', 'trial-block': 'zkusebni', 'zapisovy-den': 'zapis', 'enrolment-day': 'zapis' };
     function fromHash() {
       var key = HASH[(location.hash || '').replace('#', '')];
       if (!key) return;
@@ -894,16 +930,19 @@
   //  - rezervace: POST source=school-tour-form, mode no-cors, odpoved se necte. Kapacitu hlida
   //    Apps Script pod zamkem a vysledek (potvrzeni / plno) posila rodici e-mailem.
   //  - Markup si funkce vyrobi sama → staci zmenit flow.js, ne 30 HTML stranek.
-  function initTourBooking(sec, srcForm) {
+  //  - Treti parametr C (volitelny) = jina rezervace na stejnem principu (zapis do 1. tridy):
+  //    action, source, cacheKey, idPrefix, stranka, eventTitle, extraField, gaEvent, fbCategory, T (texty).
+  function initTourBooking(sec, srcForm, C) {
+    C = C || {};
     var panel = sec.querySelector('.meet__panel');
     var endpoint = srcForm && srcForm.dataset.endpoint;
     if (!panel || !endpoint) return null;
     var srcInput = srcForm.querySelector('[name="source"]');
-    var pageSource = srcInput ? srcInput.value : '';
+    var pageSource = C.stranka || (srcInput ? srcInput.value : '');
     var gdprA = srcForm.querySelector('.form-gdpr a');
     var gdprHref = gdprA ? gdprA.getAttribute('href') : 'gdpr';
 
-    var CACHE_KEY = 'flow_tour_slots_v1';
+    var CACHE_KEY = C.cacheKey || 'flow_tour_slots_v1';
     var T = IS_EN ? {
       loading: 'Loading available dates…',
       error:   'We couldn\'t load the dates right now. Please refresh the page, or call +420 770 673 828.',
@@ -914,7 +953,10 @@
       parent: 'Parent\'s name', child: 'Child\'s name', email: 'Email', phone: 'Phone',
       grade: 'Which grade are you interested in?', gradePh: 'Choose a grade', gradeNo: 'Not sure yet',
       gdpr: 'I agree to the processing of personal data under the <a href="' + gdprHref + '">GDPR policy</a>.',
-      submit: 'Book a tour →'
+      submit: 'Book a tour →',
+      calLabel: 'School tour dates', eventTitle: 'School Tour',
+      doneHead: 'Your tour is booked!',
+      doneText: 'The confirmation with all the details is on its way to your email. If the time filled up in the meantime, we\'ll email you right away so you can pick another one.'
     } : {
       loading: 'Načítám volné termíny…',
       error:   'Termíny se teď nepodařilo načíst. Zkuste obnovit stránku, nebo zavolejte na +420 770 673 828.',
@@ -925,8 +967,13 @@
       parent: 'Jméno rodiče', child: 'Jméno dítěte', email: 'E-mail', phone: 'Telefon',
       grade: 'O který ročník máte zájem?', gradePh: 'Vyberte ročník', gradeNo: 'Zatím nevím',
       gdpr: 'Souhlasím se zpracováním osobních údajů dle <a href="' + gdprHref + '">zásad GDPR</a>.',
-      submit: 'Rezervovat prohlídku →'
+      submit: 'Rezervovat prohlídku →',
+      calLabel: 'Termíny prohlídek', eventTitle: 'School Tour',
+      doneHead: 'Máte rezervováno!',
+      doneText: 'Potvrzení se všemi detaily vám posíláme e-mailem. Kdyby se termín mezitím zaplnil, hned vám napíšeme, ať si vyberete jiný.'
     };
+    if (C.T) for (var tk in C.T) T[tk] = C.T[tk];
+    var P = C.idPrefix || 'tour-';
     var DOW = IS_EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
     var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var MONTHS = IS_EN
@@ -944,13 +991,13 @@
     box.innerHTML =
       '<p class="trial__status" data-tour-status></p>' +
       '<div class="trial__layout" data-tour-layout hidden>' +
-        '<div class="trial__cal" data-tour-cal aria-label="' + (IS_EN ? 'School tour dates' : 'Termíny prohlídek') + '"></div>' +
+        '<div class="trial__cal" data-tour-cal aria-label="' + T.calLabel + '"></div>' +
         '<div class="trial__side">' +
           '<p class="trial__picked" data-tour-picked></p>' +
           '<div class="tour__times" data-tour-times role="group" aria-label="' + T.pickTime + '"></div>' +
           '<form class="form-closer__card" data-tour-form novalidate>' +
-            '<input type="hidden" name="source" value="school-tour-form">' +
-            '<input type="hidden" name="meeting" value="kafe">' +
+            '<input type="hidden" name="source" value="' + (C.source || 'school-tour-form') + '">' +
+            (C.source ? '' : '<input type="hidden" name="meeting" value="kafe">') +
             '<input type="hidden" name="stranka" value="' + pageSource + '">' +
             (IS_EN ? '<input type="hidden" name="lang" value="en">' : '') +
             '<input type="hidden" name="termin" value=""><input type="hidden" name="cas" value="">' +
@@ -958,11 +1005,11 @@
             '<input type="hidden" name="booking_id" value="">' +
             '<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="form-closer__honeypot" aria-hidden="true">' +
             '<div class="form-closer__grid">' +
-              '<div class="form-field"><label for="tour-name">' + T.parent + '</label><input class="form-input" id="tour-name" name="name" type="text" required autocomplete="name" placeholder="Jan Novák"></div>' +
-              '<div class="form-field"><label for="tour-child">' + T.child + '</label><input class="form-input" id="tour-child" name="jmeno_ditete" type="text" required placeholder="' + (IS_EN ? 'Emma' : 'Eliška') + '"></div>' +
-              '<div class="form-field"><label for="tour-email">' + T.email + '</label><input class="form-input" id="tour-email" name="email" type="email" required autocomplete="email" placeholder="' + (IS_EN ? 'you@email.com' : 'vas@email.cz') + '"></div>' +
-              '<div class="form-field"><label for="tour-phone">' + T.phone + '</label><input class="form-input" id="tour-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+420 ___ ___ ___"></div>' +
-              '<div class="form-field tour__grade"><label for="tour-grade">' + T.grade + '</label><select class="form-select" id="tour-grade" name="rocnik" required>' + grades + '</select></div>' +
+              '<div class="form-field"><label for="' + P + 'name">' + T.parent + '</label><input class="form-input" id="' + P + 'name" name="name" type="text" required autocomplete="name" placeholder="Jan Novák"></div>' +
+              '<div class="form-field"><label for="' + P + 'child">' + T.child + '</label><input class="form-input" id="' + P + 'child" name="jmeno_ditete" type="text" required placeholder="' + (IS_EN ? 'Emma' : 'Eliška') + '"></div>' +
+              '<div class="form-field"><label for="' + P + 'email">' + T.email + '</label><input class="form-input" id="' + P + 'email" name="email" type="email" required autocomplete="email" placeholder="' + (IS_EN ? 'you@email.com' : 'vas@email.cz') + '"></div>' +
+              '<div class="form-field"><label for="' + P + 'phone">' + T.phone + '</label><input class="form-input" id="' + P + 'phone" name="phone" type="tel" required autocomplete="tel" placeholder="+420 ___ ___ ___"></div>' +
+              (C.extraField || '<div class="form-field tour__grade"><label for="tour-grade">' + T.grade + '</label><select class="form-select" id="tour-grade" name="rocnik" required>' + grades + '</select></div>') +
             '</div>' +
             '<div class="form-closer__submit-row">' +
               '<label class="form-gdpr"><input type="checkbox" name="gdpr_consent" required><span>' + T.gdpr + '</span></label>' +
@@ -1019,7 +1066,7 @@
         var n = freeOf(ds);
         if (n <= 0) { h += '<span class="trial__day trial__day--full" title="' + T.full + '">' + d + '<small class="trial__left" aria-hidden="true">' + T.full + '</small></span>'; continue; }
         var times = byDate[ds].filter(function (s) { return s.left > 0; }).length;
-        var sub = IS_EN ? (times === 1 ? '1 time' : times + ' times') : (times === 1 ? '1 čas' : times + ' časy');
+        var sub = IS_EN ? (times === 1 ? '1 time' : times + ' times') : (times === 1 ? '1 čas' : times + (times < 5 ? ' časy' : ' časů'));
         h += '<button type="button" class="trial__day trial__day--free" data-date="' + ds + '" aria-pressed="' + (pickedDate === ds) +
           '" aria-label="' + dayLabel(ds) + ', ' + left(n) + '">' + d + '<small class="trial__left" aria-hidden="true">' + sub + '</small></button>';
       }
@@ -1041,7 +1088,7 @@
       setField('termin', s.date);
       setField('cas', s.start);
       setField('event_date', s.date);
-      setField('event_title', 'School Tour, ' + slotLabel(s));
+      setField('event_title', T.eventTitle + ', ' + slotLabel(s));
       drawTimes();
       status('');
     }
@@ -1106,7 +1153,7 @@
       if (cached) render(cached); else { status(T.loading); layout.hidden = true; }
       var ctrl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
-      fetch(endpoint + '?action=tour-slots&_=' + Date.now(), ctrl ? { signal: ctrl.signal } : {})
+      fetch(endpoint + '?action=' + (C.action || 'tour-slots') + '&_=' + Date.now(), ctrl ? { signal: ctrl.signal } : {})
         .then(function (r) { return r.json(); })
         .then(function (d) {
           clearTimeout(timer);
@@ -1130,11 +1177,7 @@
       }
       box.innerHTML = '<div class="form-success">' +
         '<div class="form-success__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L20 7"/></svg></div>' +
-        (IS_EN
-          ? '<h3>Your tour is booked!</h3><p class="form-success__event">' + slotLabel(s) + '</p>' +
-            '<p>The confirmation with all the details is on its way to your email. If the time filled up in the meantime, we\'ll email you right away so you can pick another one.</p>'
-          : '<h3>Máte rezervováno!</h3><p class="form-success__event">' + slotLabel(s) + '</p>' +
-            '<p>Potvrzení se všemi detaily vám posíláme e-mailem. Kdyby se termín mezitím zaplnil, hned vám napíšeme, ať si vyberete jiný.</p>') +
+        '<h3>' + T.doneHead + '</h3><p class="form-success__event">' + slotLabel(s) + '</p><p>' + T.doneText + '</p>' +
         '</div>';
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -1150,10 +1193,10 @@
       setField('booking_id', Date.now() + '-' + Math.floor(Math.random() * 1e6));
       fetch(endpoint, { method: 'POST', mode: 'no-cors', body: new FormData(form) })
         .then(function () {
-          if (window.dataLayer) window.dataLayer.push({ event: 'tour_booking_submit', source: pageSource, tour_date: s.date });
+          if (window.dataLayer) window.dataLayer.push({ event: C.gaEvent || 'tour_booking_submit', source: pageSource, tour_date: s.date });
           if (window.fbq && window.__flowConsent && window.__flowConsent.marketing) {
-            window.fbq('track', 'Lead', { content_name: pageSource, content_category: 'School tour booking' });
-            window.fbq('track', 'CompleteRegistration', { content_name: pageSource, content_category: 'School tour booking', status: 'submitted' });
+            window.fbq('track', 'Lead', { content_name: pageSource, content_category: C.fbCategory || 'School tour booking' });
+            window.fbq('track', 'CompleteRegistration', { content_name: pageSource, content_category: C.fbCategory || 'School tour booking', status: 'submitted' });
           }
           done(s);
         })
